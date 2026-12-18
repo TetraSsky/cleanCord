@@ -692,40 +692,40 @@ function updateCSSClasses() {
             `html[data-clean-cord-enabled="true"] [class*="listItem"]:has([data-list-item-id*="${folderId}"]) { display: none !important; }`,
             `html[data-clean-cord-enabled="true"] [data-list-item-id*="${folderId}"] { display: none !important; }`
         );
-
-        try {
-            const guildFolders = stores.getGuildFolders();
-
-            guildFolders.forEach((folder: any) => {
-                const folderId = folder.folderId || folder.id;
-
-                if (hiddenData.folders.includes(folderId)) return;
-
-                const hasHiddenServers = folder.guildIds?.some((guildId: string) =>
-                    hiddenData.servers.includes(guildId)
-                );
-
-                if (hasHiddenServers) {
-
-                    // Count servers that are NOT currently hidden
-                    const folderHeight = folder.guildIds.filter((guildId: string) => !hiddenData.servers.includes(guildId)).length;
-
-                    if (folderHeight > 0) {
-                        cssRules.push(
-                            // We now use "--guildbar-folder-size" already defined in the :root of Discord
-                            // In the case they change the servers icons' size within folders, now this value won't be hard-coded in the calculations
-                            // + --guildbar-folder-size to account for the server we're hiding
-                            `html[data-clean-cord-enabled="true"] [class*="folderGroup"][class*="isExpanded"]:has([data-list-item-id*="${folderId}"]) { height: calc((${folderHeight} * var(--guildbar-folder-size)) + var(--guildbar-folder-size)) !important; }`
-                        );
-                    }
-                }
-            });
-        } catch (error) {
-            if (settings.store.debugMode) {
-                logger.error("Failure for CSS adjustments:", error);
-            }
-        }
     });
+
+    try {
+        const guildFolders = stores.getGuildFolders();
+
+        guildFolders.forEach((folder: any) => {
+            const folderId = folder.folderId || folder.id;
+
+            if (hiddenData.folders.includes(folderId)) return;
+
+            const hasHiddenServers = folder.guildIds?.some((guildId: string) =>
+                hiddenData.servers.includes(guildId)
+            );
+
+            if (hasHiddenServers) {
+
+                // Count servers that are NOT currently hidden
+                const folderHeight = folder.guildIds.filter((guildId: string) => !hiddenData.servers.includes(guildId)).length;
+
+                if (folderHeight > 0) {
+                    cssRules.push(
+                        // We now use "--guildbar-folder-size" already defined in the :root of Discord
+                        // In the case they change the servers icons' size within folders, now this value won't be hard-coded in the calculations
+                        // + --guildbar-folder-size to account for the server we're hiding
+                        `html[data-clean-cord-enabled="true"] [class*="folderGroup"][class*="isExpanded"]:has([data-list-item-id*="${folderId}"]) { height: calc((${folderHeight} * var(--guildbar-folder-size)) + var(--guildbar-folder-size)) !important; }`
+                    );
+                }
+            }
+        });
+    } catch (error) {
+        if (settings.store.debugMode) {
+            logger.error("Failure for CSS adjustments:", error);
+        }
+    }
 
     styleElement.textContent = cssRules.join('\n');
 }
